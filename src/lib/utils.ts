@@ -13,9 +13,9 @@ export function formatDate(value?: string | null, pattern = 'MMM d, yyyy'): stri
   return format(parsed, pattern);
 }
 
-export function formatCurrency(amount?: number | null, currency = 'USD'): string {
+export function formatCurrency(amount?: number | null, currency = 'INR'): string {
   if (typeof amount !== 'number' || Number.isNaN(amount)) return '—';
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
     maximumFractionDigits: 2,

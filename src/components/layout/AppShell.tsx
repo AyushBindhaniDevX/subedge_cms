@@ -66,13 +66,13 @@ export function AppShell() {
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="rounded-full p-1.5 text-[#64748b] hover:bg-[#f0f7f7] lg:hidden"
+          className="rounded-full p-1.5 text-[#64748b] hover:bg-[#f0f7f7] md:hidden"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
@@ -83,7 +83,7 @@ export function AppShell() {
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-[8px] px-3.5 py-2.5 text-[14px] font-medium transition-colors',
+                  'flex items-center gap-3 rounded-[8px] px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors',
                   isActive
                     ? 'bg-[#f0f7f7] text-[#0d7377] font-semibold'
                     : 'text-[#3f3f3f] hover:bg-[#f8fafc] hover:text-[#1a1a2e]',
@@ -136,12 +136,14 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen bg-white text-[#1a1a2e]">
-      <aside className="hidden w-64 shrink-0 border-r border-[#e2e8f0] bg-white lg:block">{navContent}</aside>
+      <aside className="hidden w-64 shrink-0 border-r border-[#e2e8f0] bg-white md:sticky md:top-0 md:block md:h-screen">
+        {navContent}
+      </aside>
 
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex md:hidden">
           <div className="fixed inset-0 bg-[#1a1a2e]/50" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative z-10 w-64 bg-white shadow-xl">{navContent}</aside>
+          <aside className="relative z-10 h-full w-64 bg-white shadow-xl">{navContent}</aside>
         </div>
       )}
 
@@ -151,7 +153,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-full p-2 text-[#1a1a2e] hover:bg-[#f0f7f7] lg:hidden"
+              className="rounded-full p-2 text-[#1a1a2e] hover:bg-[#f0f7f7] md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
