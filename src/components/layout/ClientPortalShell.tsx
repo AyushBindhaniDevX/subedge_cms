@@ -63,42 +63,18 @@ export function ClientPortalShell() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#1a1a2e] flex flex-col">
-      <header className="sticky top-0 z-30 h-20 border-b border-[#e2e8f0] bg-white px-4 sm:px-8">
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a2e] flex flex-col">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#e2e8f0] bg-white">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
           <div className="flex items-center gap-3 shrink-0">
             <img src="/subedge-logo.png" alt="Subedge" className="h-6 w-auto shrink-0 object-contain" />
-            <div className="hidden sm:block border-l border-[#e2e8f0] pl-3 whitespace-nowrap">
-              <div className="text-[13px] font-semibold leading-tight text-[#1a1a2e]">Client Portal</div>
-              <div className="text-[11px] font-medium leading-tight text-[#0d7377] max-w-[160px] truncate">
-                {user?.clientName || 'Client Workspace'}
-              </div>
-            </div>
+            {user?.clientName && (
+              <span className="hidden sm:inline-flex items-center rounded-full bg-[#f0f7f7] px-3 py-1 text-[12px] font-semibold text-[#0d7377] whitespace-nowrap">
+                {user.clientName}
+              </span>
+            )}
           </div>
-
-          <nav className="hidden lg:flex items-center gap-6 shrink-0">
-            {CLIENT_TABS.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <NavLink
-                  key={tab.to}
-                  to={tab.to}
-                  end={tab.end}
-                  className={({ isActive }) =>
-                    cn(
-                      'inline-flex items-center gap-1.5 border-b-2 py-6 text-[13px] font-semibold whitespace-nowrap transition-colors',
-                      isActive
-                        ? 'border-[#0d7377] text-[#0d7377]'
-                        : 'border-transparent text-[#64748b] hover:text-[#1a1a2e]',
-                    )
-                  }
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{tab.label}</span>
-                </NavLink>
-              );
-            })}
-          </nav>
 
           <div className="flex items-center gap-2 shrink-0">
             <Button
@@ -121,27 +97,36 @@ export function ClientPortalShell() {
             </Button>
           </div>
         </div>
+
+        {/* Dedicated Sub-Nav Strip (zero collisions on any screen width) */}
+        <div className="border-t border-[#f1f5f9] bg-white">
+          <nav className="mx-auto flex max-w-[1280px] items-center gap-1 overflow-x-auto px-4 sm:px-8">
+            {CLIENT_TABS.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <NavLink
+                  key={tab.to}
+                  to={tab.to}
+                  end={tab.end}
+                  className={({ isActive }) =>
+                    cn(
+                      'inline-flex items-center gap-2 border-b-2 px-3.5 py-3 text-[13px] font-semibold whitespace-nowrap transition-colors shrink-0',
+                      isActive
+                        ? 'border-[#0d7377] text-[#0d7377]'
+                        : 'border-transparent text-[#64748b] hover:text-[#1a1a2e]',
+                    )
+                  }
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{tab.label}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
       </header>
 
-      <div className="flex overflow-x-auto border-b border-[#e2e8f0] bg-white px-4 py-2 gap-2 lg:hidden">
-        {CLIENT_TABS.map((tab) => (
-          <NavLink
-            key={tab.to}
-            to={tab.to}
-            end={tab.end}
-            className={({ isActive }) =>
-              cn(
-                'rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap',
-                isActive ? 'bg-[#0d7377] text-white' : 'bg-[#f8fafc] text-[#64748b]',
-              )
-            }
-          >
-            {tab.label}
-          </NavLink>
-        ))}
-      </div>
-
-      <main className="flex-1 bg-[#f8fafc] px-4 py-8 sm:px-8">
+      <main className="flex-1 px-4 py-8 sm:px-8">
         <div className="mx-auto max-w-[1280px]">
           <Outlet />
         </div>

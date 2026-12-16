@@ -36,7 +36,7 @@ const NAV_ITEMS = [
   { to: '/billing', label: 'Billing & Invoices', icon: CreditCard },
   { to: '/renewals', label: 'Renewal Calendar', icon: CalendarClock },
   { to: '/follow-ups', label: 'Follow-ups', icon: Repeat },
-  { to: '/services', label: 'Subedge Services', icon: Layers },
+  { to: '/services', label: 'Services', icon: Layers },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
@@ -55,14 +55,8 @@ export function AppShell() {
 
   const navContent = (
     <div className="flex h-full flex-col bg-white">
-      <div className="flex h-20 items-center justify-between border-b border-[#e2e8f0] px-5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img src="/subedge-logo.png" alt="Subedge" className="h-5 w-auto shrink-0 object-contain" />
-          <div className="border-l border-[#e2e8f0] pl-2.5 whitespace-nowrap">
-            <div className="text-[13px] font-semibold leading-tight tracking-tight text-[#1a1a2e]">SubEdge CMS</div>
-            <div className="text-[11px] leading-tight text-[#64748b]">Operations</div>
-          </div>
-        </div>
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#e2e8f0] px-5">
+        <img src="/subedge-logo.png" alt="Subedge" className="h-6 w-auto object-contain" />
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
@@ -85,8 +79,8 @@ export function AppShell() {
                 cn(
                   'flex items-center gap-3 rounded-[8px] px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors',
                   isActive
-                    ? 'bg-[#f0f7f7] text-[#0d7377] font-semibold'
-                    : 'text-[#3f3f3f] hover:bg-[#f8fafc] hover:text-[#1a1a2e]',
+                    ? 'bg-[#0d7377] text-white font-semibold'
+                    : 'text-[#3f3f3f] hover:bg-[#f0f7f7] hover:text-[#0d7377]',
                 )
               }
             >
@@ -97,8 +91,8 @@ export function AppShell() {
         })}
       </nav>
 
-      <div className="border-t border-[#e2e8f0] p-4 space-y-2.5">
-        <div className="flex items-center justify-between rounded-[8px] bg-[#f0f7f7] px-3 py-2 text-[12px]">
+      <div className="shrink-0 border-t border-[#e2e8f0] p-3 space-y-2">
+        <div className="flex items-center justify-between rounded-[8px] bg-[#f0f7f7] px-3 py-1.5 text-[12px]">
           <div className="flex items-center gap-2">
             <span
               className={cn(
@@ -114,20 +108,19 @@ export function AppShell() {
               {health?.notion?.connected ? 'Workspace Synced' : 'Connecting...'}
             </span>
           </div>
-          {health?.status === 'degraded' && <span className="text-[11px] text-[#c13515]">Partial</span>}
         </div>
         <div className="flex items-center justify-between px-1 text-[12px]">
           <div className="truncate pr-2">
-            <div className="font-semibold text-[#1a1a2e] truncate">{user?.name}</div>
-            <div className="text-[11px] uppercase text-[#64748b]">{user?.role}</div>
+            <div className="font-semibold text-[#1a1a2e] truncate">{user?.name || 'Subedge Team'}</div>
           </div>
           <button
             type="button"
             onClick={logout}
             title="Sign out"
-            className="rounded-full p-2 text-[#64748b] hover:bg-[#f0f7f7] hover:text-[#0d7377] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[12px] font-medium text-[#64748b] hover:bg-[#f0f7f7] hover:text-[#0d7377] cursor-pointer"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign out</span>
           </button>
         </div>
       </div>
@@ -135,8 +128,8 @@ export function AppShell() {
   );
 
   return (
-    <div className="flex min-h-screen bg-white text-[#1a1a2e]">
-      <aside className="hidden w-64 shrink-0 border-r border-[#e2e8f0] bg-white md:sticky md:top-0 md:block md:h-screen">
+    <div className="flex min-h-screen bg-[#f8fafc] text-[#1a1a2e]">
+      <aside className="hidden w-60 shrink-0 border-r border-[#e2e8f0] bg-white md:sticky md:top-0 md:block md:h-screen">
         {navContent}
       </aside>
 
@@ -148,7 +141,7 @@ export function AppShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-[#e2e8f0] bg-white/95 px-4 backdrop-blur-sm sm:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#e2e8f0] bg-white/95 px-4 backdrop-blur-sm sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -157,9 +150,7 @@ export function AppShell() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden text-[13px] text-[#64748b] sm:block">
-              <span className="font-semibold text-[#1a1a2e]">SubEdge CMS</span> · Company Operations Portal
-            </div>
+            <img src="/subedge-logo.png" alt="Subedge" className="h-5 w-auto object-contain md:hidden" />
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -174,7 +165,7 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1 bg-[#f8fafc] p-4 sm:p-8">
+        <main className="flex-1 p-4 sm:p-8">
           <div className="mx-auto max-w-[1280px]">
             <Outlet />
           </div>
