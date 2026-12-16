@@ -4,6 +4,7 @@ import {
   Briefcase,
   CalendarClock,
   CheckSquare,
+  CreditCard,
   Layers,
   LayoutDashboard,
   LifeBuoy,
@@ -22,6 +23,7 @@ const CLIENT_TABS = [
   { to: '/projects', label: 'Projects', icon: Briefcase },
   { to: '/tasks', label: 'Deliverables', icon: CheckSquare },
   { to: '/tickets', label: 'Support & Updates', icon: LifeBuoy },
+  { to: '/bills', label: 'Bills', icon: CreditCard },
   { to: '/schedule', label: 'Schedule', icon: CalendarClock },
   { to: '/services', label: 'Services', icon: Layers },
 ];

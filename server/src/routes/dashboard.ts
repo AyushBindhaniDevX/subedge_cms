@@ -31,7 +31,7 @@ router.get('/summary', async (req, res, next) => {
       projects = projects.filter((p) => p.clientIds.includes(cid));
       tasks = tasks.filter((t) => t.clientIds.includes(cid));
       operations = operations.filter((o) => o.clientIds.includes(cid) && o.updateType !== 'Internal Note');
-      billing = [];
+      billing = billing.filter((b) => b.clientIds.includes(cid));
     }
 
     const today = new Date().toISOString().slice(0, 10);

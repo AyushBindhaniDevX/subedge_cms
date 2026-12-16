@@ -170,7 +170,7 @@ export function BillingPage() {
                   <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Due Date</th>
-                  <th className="px-4 py-3">Renewal</th>
+                  <th className="px-4 py-3">Next Billing Date</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>

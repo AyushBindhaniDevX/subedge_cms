@@ -210,7 +210,7 @@ export function BillingFormModal({
             <Input {...register('paymentDate')} type="date" />
           </Field>
 
-          <Field label="Next Renewal Date">
+          <Field label="Next Billing / Renewal Date">
             <Input {...register('nextRenewalDate')} type="date" />
           </Field>
         </div>

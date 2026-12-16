@@ -78,32 +78,30 @@ router.get('/', async (req, res, next) => {
       }
     }
 
-    if (req.auth.role !== 'client') {
-      for (const b of billingRes.items) {
-        if (b.dueDate) {
-          events.push({
-            id: `bill-due-${b.id}`,
-            sourceId: b.id,
-            category: 'invoice_due',
-            title: `${b.invoiceNumber || b.name} Due`,
-            date: b.dueDate,
-            status: b.paymentStatus,
-            clientIds: b.clientIds,
-            projectIds: b.projectIds,
-          });
-        }
-        if (b.nextRenewalDate) {
-          events.push({
-            id: `bill-renew-${b.id}`,
-            sourceId: b.id,
-            category: 'client_renewal',
-            title: `${b.name} Renewal`,
-            date: b.nextRenewalDate,
-            status: b.paymentStatus,
-            clientIds: b.clientIds,
-            projectIds: b.projectIds,
-          });
-        }
+    for (const b of billingRes.items) {
+      if (b.dueDate) {
+        events.push({
+          id: `bill-due-${b.id}`,
+          sourceId: b.id,
+          category: 'invoice_due',
+          title: `${b.invoiceNumber || b.name} Due`,
+          date: b.dueDate,
+          status: b.paymentStatus,
+          clientIds: b.clientIds,
+          projectIds: b.projectIds,
+        });
+      }
+      if (b.nextRenewalDate) {
+        events.push({
+          id: `bill-renew-${b.id}`,
+          sourceId: b.id,
+          category: 'client_renewal',
+          title: `${b.name} Next Billing`,
+          date: b.nextRenewalDate,
+          status: b.paymentStatus,
+          clientIds: b.clientIds,
+          projectIds: b.projectIds,
+        });
       }
     }
 

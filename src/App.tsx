@@ -6,6 +6,7 @@ import { ClientPortalShell } from './components/layout/ClientPortalShell';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { BillingPage } from './pages/BillingPage';
 import {
+  ClientBillsView,
   ClientOverviewView,
   ClientProjectsView,
   ClientScheduleView,
@@ -58,6 +59,7 @@ function AppRoutes() {
           <Route path="/projects" element={<ClientProjectsView />} />
           <Route path="/tasks" element={<ClientTasksView />} />
           <Route path="/tickets" element={<ClientTicketsView />} />
+          <Route path="/bills" element={<ClientBillsView />} />
           <Route path="/schedule" element={<ClientScheduleView />} />
           <Route path="/services" element={<ServicesCatalogPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

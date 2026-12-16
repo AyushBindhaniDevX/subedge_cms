@@ -1,6 +1,14 @@
+import { useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useCalendarEvents, useDashboardSummary, useOperations, useProjects, useTasks } from '../hooks/useOpsData';
-import { formatDate } from '../lib/utils';
+import {
+  useBilling,
+  useCalendarEvents,
+  useDashboardSummary,
+  useOperations,
+  useProjects,
+  useTasks,
+} from '../hooks/useOpsData';
+import { formatCurrency, formatDate } from '../lib/utils';
 import { Card, EmptyState, StatusBadge } from '../components/ui/primitives';
 
 export function ClientOverviewView() {
@@ -251,6 +259,156 @@ export function ClientScheduleView() {
           </div>
         ))}
       </Card>
+    </div>
+  );
+}
+
+export function ClientBillsView() {
+  const [filter, setFilter] = useState<'all' | 'due' | 'paid'>('all');
+  const { data: billingRes, isLoading } = useBilling();
+  const items = billingRes?.items || [];
+
+  const summary = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    let toBePaid = 0;
+    let toBePaidCount = 0;
+    let paid = 0;
+    let paidCount = 0;
+    let overdue = 0;
+    const upcomingDates: string[] = [];
+
+    for (const b of items) {
+      const amt = b.amount || 0;
+      if (b.paymentStatus === 'Paid' || b.paymentStatus === 'Waived') {
+        paid += amt;
+        paidCount += 1;
+      } else {
+        toBePaid += amt;
+        toBePaidCount += 1;
+        if (b.paymentStatus === 'Overdue' || (b.dueDate && b.dueDate < today)) {
+          overdue += amt;
+        }
+        if (b.dueDate && b.dueDate >= today) upcomingDates.push(b.dueDate);
+      }
+      if (b.nextRenewalDate && b.nextRenewalDate >= today) {
+        upcomingDates.push(b.nextRenewalDate);
+      }
+    }
+
+    upcomingDates.sort((a, b) => a.localeCompare(b));
+    return {
+      toBePaid,
+      toBePaidCount,
+      paid,
+      paidCount,
+      overdue,
+      nextBillingDate: upcomingDates[0] || null,
+    };
+  }, [items]);
+
+  const filtered = useMemo(() => {
+    if (filter === 'paid') return items.filter((b) => b.paymentStatus === 'Paid' || b.paymentStatus === 'Waived');
+    if (filter === 'due') return items.filter((b) => b.paymentStatus !== 'Paid' && b.paymentStatus !== 'Waived');
+    return items;
+  }, [items, filter]);
+
+  if (isLoading) return <Card className="p-8 text-center text-[14px] text-[#64748b]">Loading bills...</Card>;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-[22px] font-semibold text-[#1a1a2e]">Bills & Invoices</h1>
+          <p className="mt-0.5 text-[14px] text-[#64748b]">
+            Track paid invoices, bills to be paid, due dates, and upcoming billing dates.
+          </p>
+        </div>
+
+        <div className="inline-flex rounded-full border border-[#e2e8f0] bg-white p-1">
+          {[
+            { id: 'all', label: 'All Bills' },
+            { id: 'due', label: 'To Be Paid' },
+            { id: 'paid', label: 'Paid' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id as 'all' | 'due' | 'paid')}
+              className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                filter === tab.id ? 'bg-[#0d7377] text-white' : 'text-[#64748b] hover:text-[#1a1a2e]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Card className="p-5">
+          <div className="text-[12px] font-medium text-[#64748b]">To Be Paid</div>
+          <div className="mt-1.5 text-[24px] font-bold text-[#0d7377]">{formatCurrency(summary.toBePaid)}</div>
+          <div className="mt-0.5 text-[11px] text-[#64748b]">{summary.toBePaidCount} open bill(s)</div>
+        </Card>
+        <Card className="p-5">
+          <div className="text-[12px] font-medium text-[#64748b]">Overdue</div>
+          <div className="mt-1.5 text-[24px] font-bold text-[#c13515]">{formatCurrency(summary.overdue)}</div>
+        </Card>
+        <Card className="p-5">
+          <div className="text-[12px] font-medium text-[#64748b]">Total Paid</div>
+          <div className="mt-1.5 text-[24px] font-bold text-[#1a1a2e]">{formatCurrency(summary.paid)}</div>
+          <div className="mt-0.5 text-[11px] text-[#64748b]">{summary.paidCount} paid invoice(s)</div>
+        </Card>
+        <Card className="p-5">
+          <div className="text-[12px] font-medium text-[#64748b]">Next Billing Date</div>
+          <div className="mt-1.5 text-[20px] font-bold text-[#1a1a2e]">{formatDate(summary.nextBillingDate)}</div>
+        </Card>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No bills in this view"
+          description="Your invoices, payment statuses, due dates, and next billing dates will appear here."
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[14px]">
+              <thead className="border-b border-[#e2e8f0] bg-[#f8fafc] text-[12px] font-semibold text-[#64748b]">
+                <tr>
+                  <th className="px-5 py-3.5">Invoice / Bill</th>
+                  <th className="px-5 py-3.5">Cycle & Period</th>
+                  <th className="px-5 py-3.5">Amount</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Due Date</th>
+                  <th className="px-5 py-3.5">Next Billing Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f1f5f9]">
+                {filtered.map((b) => (
+                  <tr key={b.id} className="hover:bg-[#f8fafc]">
+                    <td className="px-5 py-3.5 font-medium text-[#1a1a2e]">{b.invoiceNumber || b.name}</td>
+                    <td className="px-5 py-3.5 text-[13px] text-[#64748b]">
+                      <div>{b.billingCycle || '—'}</div>
+                      {b.billingPeriod && <div className="text-[11px] text-[#94a3b8]">{b.billingPeriod}</div>}
+                    </td>
+                    <td className="px-5 py-3.5 text-[13px] font-semibold text-[#1a1a2e]">
+                      {formatCurrency(b.amount)}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge value={b.paymentStatus} />
+                    </td>
+                    <td className="px-5 py-3.5 text-[13px] text-[#64748b]">{formatDate(b.dueDate)}</td>
+                    <td className="px-5 py-3.5 text-[13px] font-medium text-[#0d7377]">
+                      {formatDate(b.nextRenewalDate)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

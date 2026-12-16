@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { notion } from '../config/notion';
-import { requireStaffRole } from '../middleware/auth';
+import { requireAuth, requireStaffRole } from '../middleware/auth';
 import { getIdempotentResult, setIdempotentResult } from '../services/idempotency';
 import {
   buildPageBodyBlocks,
@@ -28,10 +28,17 @@ const billingPayloadSchema = z.object({
   notes: z.string().optional().nullable(),
 });
 
-router.get('/', requireStaffRole, async (req, res, next) => {
+router.get('/', requireAuth, async (req, res, next) => {
   try {
     const result = await fetchAllBilling();
     let items = result.items;
+
+    // Server-side client authorization boundary: clients only see their own bills
+    if (req.auth.role === 'client') {
+      items = items
+        .filter((b) => b.clientIds.includes(req.auth.clientId!))
+        .map(({ notes: _hidden, ...rest }) => ({ ...rest, notes: null }));
+    }
 
     const clientId = String(req.query.clientId || '').trim();
     const status = String(req.query.status || '').trim();
