@@ -23,7 +23,7 @@ interface AuthContextValue {
   loading: boolean;
   isAuthenticated: boolean;
   isClient: boolean;
-  loginStaff: (params: { email: string; passcode: string; role: 'admin' | 'hr_ops' | 'staff' }) => Promise<void>;
+  loginStaff: (params: { passcode: string; email?: string; role?: 'admin' | 'hr_ops' | 'staff' }) => Promise<void>;
   loginClient: (params: { email: string; passcode: string }) => Promise<void>;
   loginWithPortalToken: (portalToken: string) => Promise<void>;
   logout: () => void;
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const loginStaff = useCallback(
-    async (params: { email: string; passcode: string; role: 'admin' | 'hr_ops' | 'staff' }) => {
+    async (params: { passcode: string; email?: string; role?: 'admin' | 'hr_ops' | 'staff' }) => {
       const res = await api.post<StoredSession>('/auth/staff-login', params);
       persistSession(res.data);
     },

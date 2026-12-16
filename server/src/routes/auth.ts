@@ -9,8 +9,8 @@ import { fetchAllClients, fetchWorkspaceUsers } from '../services/notionDataServ
 const router = Router();
 
 const staffLoginSchema = z.object({
-  email: z.string().email('Enter a valid work email'),
-  passcode: z.string().min(1, 'Access passcode is required'),
+  email: z.string().email('Enter a valid work email').optional(),
+  passcode: z.string().min(1, 'Access code is required'),
   role: z.enum(['admin', 'hr_ops', 'staff']).optional(),
 });
 
@@ -30,20 +30,23 @@ router.post('/staff-login', async (req, res, next) => {
   try {
     const body = staffLoginSchema.parse(req.body);
     if (body.passcode !== env.staffPasscode) {
-      throw new AppError('Invalid company access passcode.', 401, 'INVALID_CREDENTIALS');
+      throw new AppError('Invalid access code.', 401, 'INVALID_CREDENTIALS');
     }
 
-    let name = body.email.split('@')[0];
-    let userId = `staff-${body.email.toLowerCase()}`;
-    try {
-      const users = await fetchWorkspaceUsers();
-      const matched = users.find((u) => u.email?.toLowerCase() === body.email.toLowerCase());
-      if (matched) {
-        name = matched.name;
-        userId = matched.id;
+    const email = body.email || 'staff@subedge.com';
+    let name = body.email ? body.email.split('@')[0] : 'Subedge Team';
+    let userId = `staff-${email.toLowerCase()}`;
+    if (body.email) {
+      try {
+        const users = await fetchWorkspaceUsers();
+        const matched = users.find((u) => u.email?.toLowerCase() === body.email!.toLowerCase());
+        if (matched) {
+          name = matched.name;
+          userId = matched.id;
+        }
+      } catch {
+        // Fallback to default display name
       }
-    } catch {
-      // Fallback to email-derived display name
     }
 
     const role = body.role || 'admin';
@@ -51,7 +54,7 @@ router.post('/staff-login', async (req, res, next) => {
       sub: userId,
       role,
       name,
-      email: body.email,
+      email,
     });
 
     res.json({
@@ -59,7 +62,7 @@ router.post('/staff-login', async (req, res, next) => {
       user: {
         id: userId,
         name,
-        email: body.email,
+        email,
         role,
       },
     });
