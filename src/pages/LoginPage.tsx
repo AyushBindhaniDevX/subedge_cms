@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Building2, KeyRound, ShieldCheck, UserCheck } from 'lucide-react';
+import { Building2, KeyRound, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Card, Field, Input } from '../components/ui/primitives';
 import { useAuth } from '../context/AuthContext';
@@ -59,18 +59,8 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#1a1a2e] flex flex-col">
-      <header className="h-20 border-b border-[#e2e8f0] px-6 sm:px-10 flex items-center justify-between bg-white">
-        <div className="flex items-center gap-3">
-          <img src="/subedge-logo.png" alt="Subedge" className="h-6 w-auto object-contain" />
-          <div className="border-l border-[#e2e8f0] pl-3">
-            <div className="text-[15px] font-semibold tracking-tight text-[#1a1a2e]">SubEdge CMS</div>
-            <div className="text-[11px] text-[#64748b]">Client Management System</div>
-          </div>
-        </div>
-        <div className="hidden sm:flex items-center gap-2 text-[13px] text-[#64748b]">
-          <ShieldCheck className="h-4 w-4 text-[#0d7377]" />
-          <span>HIPAA & SOC 2 Aligned Workspace</span>
-        </div>
+      <header className="h-20 border-b border-[#e2e8f0] px-6 flex items-center justify-center bg-white">
+        <img src="/subedge-logo.png" alt="Subedge" className="h-7 w-auto object-contain" />
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-12 bg-gradient-to-b from-[#f0f7f7]/60 to-[#f8fafc]">
